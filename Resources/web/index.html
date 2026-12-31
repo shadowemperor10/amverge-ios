@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/app/vite.svg" />
+    <meta name="viewport" content="width=960, initial-scale=0.42, minimum-scale=0.25, maximum-scale=2.5, user-scalable=yes" />
+    <title>AMVerge</title>
+    <!-- black before the css loads; never on html, or body paints over the background image layer -->
+    <style>
+      body {
+        margin: 0;
+        background-color: #000;
+      }
+    </style>
+    <script type="module" crossorigin src="/app/assets/index-B9bIDF4L.js"></script>
+    <link rel="modulepreload" crossorigin href="/app/assets/vendor-icons-C-kTDhjK.js">
+    <link rel="modulepreload" crossorigin href="/app/assets/vendor-motion-DQfs_lCC.js">
+    <link rel="stylesheet" crossorigin href="/app/assets/index-D0ime4qC.css">
+    <script>
+if (!window.crypto) window.crypto = {};
+if (!window.crypto.randomUUID) {
+  window.crypto.randomUUID = function() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+      var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  };
+}
+</script>
+<style>
+*, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+</style>
+</head>
+
+  <body>
+    <div id="root"></div>
+
+  </body>
+</html>

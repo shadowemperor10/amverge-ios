@@ -1,0 +1,1 @@
+import{cr as o,cs as c}from"./index-B9bIDF4L.js";const r=o()(c(e=>({openSections:{},setSectionOpen:(s,t)=>e(n=>({openSections:{...n.openSections,[s]:t}}))}),{name:"amverge.settingsSections.v1"}));export{r as u};

@@ -1,0 +1,1 @@
+import{x as t,bU as i}from"./index-B9bIDF4L.js";async function n(){const e=await t({multiple:!1,filters:[{name:"Video",extensions:i}]});return typeof e!="string"?null:{path:e,label:e.split(/[/\\]/).pop()??e}}export{n as p};

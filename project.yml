@@ -1,0 +1,32 @@
+name: AMVerge
+options:
+  bundleIdPrefix: app.amverge
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+
+targets:
+  AMVerge:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    resources:
+      - path: Resources/web
+        type: folder
+      - path: Resources/Assets.xcassets
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_NAME: AMVerge
+        PRODUCT_BUNDLE_IDENTIFIER: app.amverge.mobile
+        MARKETING_VERSION: "2.5.0"
+        CURRENT_PROJECT_VERSION: "25007"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_BITCODE: "NO"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
