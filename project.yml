@@ -11,10 +11,11 @@ targets:
     platform: iOS
     sources:
       - path: Sources
-    resources:
       - path: Resources/web
         type: folder
+        buildPhase: resources
       - path: Resources/Assets.xcassets
+        buildPhase: resources
     info:
       path: Info.plist
     settings:

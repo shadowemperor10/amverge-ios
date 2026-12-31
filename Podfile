@@ -2,7 +2,12 @@ platform :ios, '16.0'
 use_frameworks!
 
 target 'AMVerge' do
-  pod 'onnxruntime-objc'
+  if ENV['ORT_LOCAL_PODS_DIR'] && !ENV['ORT_LOCAL_PODS_DIR'].empty?
+    pod 'onnxruntime-c', :path => File.join(ENV['ORT_LOCAL_PODS_DIR'], 'onnxruntime-c')
+    pod 'onnxruntime-objc', :path => File.join(ENV['ORT_LOCAL_PODS_DIR'], 'onnxruntime-objc')
+  else
+    pod 'onnxruntime-objc'
+  end
 end
 
 post_install do |installer|

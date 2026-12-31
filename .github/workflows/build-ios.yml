@@ -18,13 +18,53 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
+      - name: Prepare official ONNX Runtime 1.30.0 local pods
+        run: |
+          # Workaround for microsoft/onnxruntime#34408 (download.onnxruntime.ai TLS mismatch / 404).
+          # Uses the official Microsoft-signed NuGet package + matching GitHub v1.30.0 objectivec sources.
+          set -euo pipefail
+          ORT_VER="1.30.0"
+          ORT_ROOT="$RUNNER_TEMP/ort-local"
+          ORT_TMP="$RUNNER_TEMP/ort-dl"
+          rm -rf "$ORT_ROOT" "$ORT_TMP"
+          mkdir -p "$ORT_ROOT/onnxruntime-c/Headers" "$ORT_ROOT/onnxruntime-objc" "$ORT_TMP"
+
+          echo "Downloading Microsoft.ML.OnnxRuntime ${ORT_VER} from nuget.org..."
+          curl -fSL --retry 3 -o "$ORT_TMP/ort.nupkg" \
+            "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/${ORT_VER}/microsoft.ml.onnxruntime.${ORT_VER}.nupkg"
+          unzip -q "$ORT_TMP/ort.nupkg" runtimes/ios/native/onnxruntime.xcframework.zip LICENSE -d "$ORT_TMP"
+          unzip -q "$ORT_TMP/runtimes/ios/native/onnxruntime.xcframework.zip" -d "$ORT_TMP/xcf"
+
+          cp -R "$ORT_TMP/xcf/onnxruntime.xcframework" "$ORT_ROOT/onnxruntime-c/"
+          cp "$ORT_TMP/LICENSE" "$ORT_ROOT/onnxruntime-c/LICENSE"
+          cp "$ORT_TMP/xcf/onnxruntime.xcframework/ios-arm64/onnxruntime.framework/Headers/"*.h "$ORT_ROOT/onnxruntime-c/Headers/"
+
+          curl -fSL --retry 3 "https://cdn.cocoapods.org/Specs/3/a/a/onnxruntime-c/${ORT_VER}/onnxruntime-c.podspec.json" \
+            | python3 -c "import sys,json; d=json.load(sys.stdin); d['source']={'http':'file:///dev/null'}; print(json.dumps(d,indent=2))" \
+            > "$ORT_ROOT/onnxruntime-c/onnxruntime-c.podspec.json"
+
+          echo "Fetching microsoft/onnxruntime v${ORT_VER} objectivec sources..."
+          git clone --depth 1 --branch "v${ORT_VER}" --filter=blob:none --sparse \
+            https://github.com/microsoft/onnxruntime.git "$ORT_TMP/ort-src"
+          git -C "$ORT_TMP/ort-src" sparse-checkout set objectivec
+          cp -R "$ORT_TMP/ort-src/objectivec" "$ORT_ROOT/onnxruntime-objc/objectivec"
+          cp "$ORT_TMP/LICENSE" "$ORT_ROOT/onnxruntime-objc/LICENSE"
+
+          curl -fSL --retry 3 "https://cdn.cocoapods.org/Specs/8/2/b/onnxruntime-objc/${ORT_VER}/onnxruntime-objc.podspec.json" \
+            | python3 -c "import sys,json; d=json.load(sys.stdin); d['source']={'http':'file:///dev/null'}; [s.pop('testspecs',None) for s in d.get('subspecs',[])]; [s.__setitem__('compiler_flags',[f for f in s.get('compiler_flags',[]) if f!='-Werror']) for s in d.get('subspecs',[])]; print(json.dumps(d,indent=2))" \
+            > "$ORT_ROOT/onnxruntime-objc/onnxruntime-objc.podspec.json"
+
+          echo "ORT_LOCAL_PODS_DIR=$ORT_ROOT" >> "$GITHUB_ENV"
+          ls -la "$ORT_ROOT/onnxruntime-c" "$ORT_ROOT/onnxruntime-objc"
+
       - name: Generate Xcode project and install CocoaPods
         run: |
           xcodegen generate
-          pod install --repo-update
+          pod install
 
       - name: Build unsigned AMVerge.app (arm64 iphoneos)
         run: |
+          xcodebuild -version
           xcodebuild \
             -workspace AMVerge.xcworkspace \
             -scheme AMVerge \
@@ -38,8 +78,10 @@ jobs:
             AD_HOC_CODE_SIGNING_ALLOWED=YES \
             build
 
-      - name: Package AMVerge.ipa
+      - name: Verify bundle and package AMVerge.ipa
         run: |
+          ls -la build/Build/Products/Release-iphoneos/AMVerge.app
+          test -f build/Build/Products/Release-iphoneos/AMVerge.app/web/index.html
           rm -rf Payload AMVerge.ipa
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/AMVerge.app Payload/
